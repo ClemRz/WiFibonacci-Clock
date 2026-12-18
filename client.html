@@ -2,7 +2,6 @@
 <html>
 	<head>
 		<meta name="viewport" content="initial-scale=1,maximum-scale=1,user-scalable=no">
-<!-- extract:style.html -->
 		<style>
 			html, body {
 				font-family: Arial;
@@ -60,10 +59,8 @@
 				margin: 10px auto;
 			}
 		</style>
-<!-- endextract -->
 	</head>
 	<body>
-<!-- extract:body.html -->
 		<header>
 			<h1>WiFibonacci Clock Settings</h1><!-- a,b,c,d,e,f,g,h,i,j,k,l,m,n,p,r,s,t -->
 		</header>
@@ -122,12 +119,7 @@
 		<footer>
 			&copy; 2017 Clément Ronzon
 		</footer>
-<!-- endextract -->
 		<script>
-/* extract:script.js */
-
-			/** Keep in mind that anything defined inside this extracted section will live in the scope of _w.onmessage function. Remember to publish whatever needs to be published. **/
-			
 			/*
 			* Downloads the current settings as a JSON file
 			*/
@@ -354,7 +346,6 @@
 			window.zm = function (input) {
 				z(input, 'm');
 			};
-/* endextract */
 
 			/*
 			* Fetches the DOM node matching the selector
@@ -385,7 +376,8 @@
 				while (d.children.length > 0) container.appendChild(d.children[0]);
 			}
 
-			var _f, _w = new WebSocket('ws://' + location.hostname + ':81/', ['arduino']);
+			var _f = s('form'),
+				_w = new WebSocket('ws://' + location.hostname + ':81/', ['arduino']);
 
 			/*
 			* Handles messages comming from the websocket server
@@ -403,16 +395,10 @@
 						case '[': // This is a palette JSON
 							oo(JSON.parse(data));
 							break;
-						case '<': // This is some HTML
-							t(s(data.indexOf('<style>') == 0 ? 'head' : 'body'), data);
-							_f = s('form');
-							break;
 						case 'd': // A palette has been deleted
 							var i = data.slice(1) * 1 + 1;
 							s('#l div:nth-child(' + i + ')').remove();
 							break;
-						default:
-							eval(data); // This must be some JS
 					}
 				}
 			};

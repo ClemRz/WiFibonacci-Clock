@@ -68,20 +68,13 @@ arduino-cli upload --profile default -p <serial port> .
 
 Put the programming switch in programming mode before uploading.
 
-The HTML UI is embedded inside the ESP's firmware but you can modify it following those simple steps:
+The web UI lives in `client.html`. The firmware serves it gzipped from flash at `http://<clock IP>/` and uses the WebSocket on port 81 for settings and palettes only. To change the UI:
 
- 1. Install `npm` and `grunt` (documentation: [https://gruntjs.com/](https://gruntjs.com/))
- 2. Install the dependencies, run in a terminal at the root of the project: `nom install`
- 3. Modify client.html as you wish. Keep in mind that the resulting payload.html should be less than 3,000 characters
- 4. Run `grunt` in the same terminal to generate the 4 parts needed in the `generated` folder. Copy their content and past it in WiFibonacciClock.ino as described below:
- 
-   - payload.html -> `UI_HTTP_PAYLOAD`
-   - script.js -> `UI_JS_SCRIPT`
-   - body.html -> `UI_HTML_BODY`
-   - style.html -> `UI_HTML_STYLE`
-   
- 5. Save and upload your fimware to the ESP. `Rx`, `Tx` and `GND` are exposed via male headers as well as a programing rocker switch.
- 
+ 1. Install [Node.js](https://nodejs.org) and the dependencies, at the root of the project: `npm install`
+ 2. Modify `client.html` as you wish
+ 3. Run `npm run build`: it minifies and gzips the page into `WiFibonacciClock/ui.h`
+ 4. Build and upload the firmware as above. `Rx`, `Tx` and `GND` are exposed via male headers as well as a programing rocker switch.
+
 ## Hardware design
  
 I used [Fritzing](http://fritzing.org) to draw the electronic diagram (see breadboard below).

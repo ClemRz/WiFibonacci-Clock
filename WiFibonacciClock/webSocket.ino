@@ -39,7 +39,6 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t * payload, size_t length
         IPAddress ip = _webSocket.remoteIP(num);
         Serial.printf("[%u] Connected from %d.%d.%d.%d url: %s\n", num, ip[0], ip[1], ip[2], ip[3], payload);
 #endif
-        sendContent(num);
         sendPalettes(num);
         sendSettings(num);
       }
@@ -154,12 +153,6 @@ void copyPayload(const uint8_t* payload, size_t length, size_t from, size_t coun
 
 void setNextFileName(const char* name) {
   _receivedFileName = name;
-}
-
-void sendContent(int num) {
-  sendOrBroadcastTXT(num, UI_JS_SCRIPT);
-  sendOrBroadcastTXT(num, UI_HTML_BODY);
-  sendOrBroadcastTXT(num, UI_HTML_STYLE);
 }
 
 void sendPalettes(int num) {

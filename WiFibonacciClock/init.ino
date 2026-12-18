@@ -108,12 +108,8 @@ void initWebSocket(void) {
 }
 
 void initServer(void) {
-  _server.on("/", []() {
-#if DEBUG
-    Serial.println(F("Accessing web server"));
-#endif
-    _server.send(200, "text/html", UI_HTTP_PAYLOAD);
-  });
+  _server.collectHeaders(F("If-None-Match"));
+  _server.on("/", handleRoot);
   _server.begin();
 #if DEBUG
   Serial.println(F("Web server started"));
@@ -137,3 +133,18 @@ void initFS(void) {
   }
 }
 
+// Serves the gzipped UI from flash. The browser revalidates it on every load
+// and gets a 304 until a firmware with a different UI is flashed.
+void handleRoot(void) {
+#if DEBUG
+  Serial.println(F("Accessing web server"));
+#endif
+  _server.sendHeader(F("Cache-Control"), F("no-cache"));
+  _server.sendHeader(F("ETag"), F(UI_HTML_GZ_ETAG));
+  if (_server.header(F("If-None-Match")) == F(UI_HTML_GZ_ETAG)) {
+    _server.send(304);
+    return;
+  }
+  _server.sendHeader(F("Content-Encoding"), F("gzip"));
+  _server.send_P(200, PSTR("text/html; charset=utf-8"), (PGM_P)UI_HTML_GZ, UI_HTML_GZ_SIZE);
+}

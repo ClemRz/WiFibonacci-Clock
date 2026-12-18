@@ -5,6 +5,5 @@
 *.nc
 *.dxf
 node_modules/
-generated/
 .claude/
 .DS_Store
