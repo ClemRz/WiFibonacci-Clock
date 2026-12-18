@@ -264,7 +264,16 @@ uint32_t getColorForBrightness(uint32_t color, uint8_t brightness) {
 void applyCorrectedBrightness(void) {
   uint8_t b = gammaCorrect(_settings.brightness);
   _ledStrip.setBrightness(b == 0 ? 1 : b);
-  _ledStrip.show();
+  if (redrawsOnRefreshOnly(_settings.mode)) {
+    // setBrightness() rescales the pixel buffer lossily, repaint from the source colors instead
+    _refreshLedStrip = true;
+  } else {
+    _ledStrip.show();
+  }
+}
+
+bool redrawsOnRefreshOnly(uint8_t mode) {
+  return mode == CLOCK_MODE;
 }
 
 void switchLedStripStatus(void) {
@@ -295,23 +304,29 @@ uint32_t wheel(byte wheelPos) {
 }
 
 void setTime(byte hours, byte minutes) {
-  if (_hours != hours || _minutes/5 != minutes/5 || _refreshLedStrip) {
+  if (_hours != hours || _minutes/5 != minutes/5) {
 #if DEBUG
     Serial.print(hours); Serial.print(F(":")); Serial.println(minutes);
 #endif
     _hours = hours;
     _minutes = minutes;
-    
+
     for (int i=0; i<CLOCK_PIXELS; i++) _bits[i] = 0;
-    
+
     setBits(hours, 0x01);
     setBits(minutes/5, 0x02);
-    
-    for (int i=0; i<CLOCK_PIXELS; i++) {
-      setPixel(i, _palettesV.at(_settings.palette).at[_bits[i]]);
-    }
-    _ledStrip.show();
+
+    drawBits();
+  } else if (_refreshLedStrip) {
+    drawBits(); // Keep the current layout, only repaint it
   }
+}
+
+void drawBits(void) {
+  for (int i=0; i<CLOCK_PIXELS; i++) {
+    setPixel(i, _palettesV.at(_settings.palette).at[_bits[i]]);
+  }
+  _ledStrip.show();
 }
 
 void setPixel(byte pixel, uint32_t color) {
