@@ -99,7 +99,7 @@ Settings _settings;
 std::vector<Palette> _palettesV;
 RtcDS3231<TwoWire> _clock(Wire);
 Adafruit_NeoPixel _ledStrip = Adafruit_NeoPixel(LEDS_SIZE, LED_DATA, NEO_RGB + NEO_KHZ800);
-ESP8266WebServer _server = ESP8266WebServer(80);
+ESP8266WebServer _server(80);
 WebSocketsServer _webSocket = WebSocketsServer(81);
 unsigned long
   _lastDebounceTime = 0,
