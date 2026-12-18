@@ -193,12 +193,12 @@ void loadRainbowDelay(uint32_t delayMs) {
   refreshIfModeIs(RAINBOW_MODE);
 }
 
-void loadFlashLightColor(char* hexColor) {
+void loadFlashLightColor(const char* hexColor) {
   _settings.flashLightColor = hexToDec(hexColor);
   refreshIfModeIs(FLASH_LIGHT_MODE);
 }
 
-void loadPulseColor(char* hexColor) {
+void loadPulseColor(const char* hexColor) {
   _settings.pulseColor = hexToDec(hexColor);
   refreshIfModeIs(PULSE_MODE);
 }

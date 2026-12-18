@@ -19,7 +19,7 @@
     Source code inspired from Fibonacci Clock https://github.com/pchretien/fibo
  */
 
-uint32_t hexToDec(char* hex) {
+uint32_t hexToDec(const char* hex) {
   return strtol(hex, NULL, 16);
 }
 
@@ -27,16 +27,6 @@ void decToHex(uint32_t dec, char* buffer, size_t bufferSize) {
   String hexString = String(dec, HEX);
   while (hexString.length() < bufferSize - 1) hexString = "0" + hexString;
   hexString.toCharArray(buffer, bufferSize);
-}
-
-// The JSON generator stops writing when the buffer is full, leaving invalid
-// JSON. A full buffer is treated as truncated, so it is never sent nor saved.
-bool isJsonTruncated(const char* json, size_t bufferSize) {
-  if (strlen(json) < bufferSize - 1) return false;
-#if DEBUG
-  Serial.print(F("JSON output truncated: ")); Serial.println(json);
-#endif
-  return true;
 }
 
 void formatAndReset(void) {

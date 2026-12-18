@@ -120,7 +120,7 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t * payload, size_t length
               loadDateTime(c2, c1);
               break;
             case '{': //{...(settings json)
-              loadSettingsJson((char*)payload, "");
+              loadSettingsJson((const char*)payload, "");
               break;
             default:
               sync = false;
@@ -170,8 +170,7 @@ void sendPalettes(int num) {
 
 void sendPalette(int num, Palette palette) {
   char buffer[PALETTE_JSON_SIZE] = {0};
-  printPaletteJsonTo(palette, buffer, sizeof(buffer));
-  if (isJsonTruncated(buffer, sizeof(buffer))) return;
+  if (!printPaletteJsonTo(palette, buffer, sizeof(buffer))) return;
   sendOrBroadcastTXT(num, buffer);
 }
 
@@ -183,8 +182,7 @@ void syncSettings(void) {
 
 void sendSettings(int num) {
   char buffer[SETTINGS_JSON_SIZE] = {0};
-  printSettingsJsonTo(buffer, sizeof(buffer));
-  if (isJsonTruncated(buffer, sizeof(buffer))) return;
+  if (!printSettingsJsonTo(buffer, sizeof(buffer))) return;
   sendOrBroadcastTXT(num, buffer);
 }
 

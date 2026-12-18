@@ -72,8 +72,7 @@ void handleSettingsWrite(void) {
   if (!_settingsDirty || millis() - _settingsChangedAt < SETTINGS_WRITE_DELAY_MS) return; // Rollover-safe
   _settingsDirty = false;
   char buffer[SETTINGS_JSON_SIZE] = {0};
-  printSettingsJsonTo(buffer, sizeof(buffer));
-  if (isJsonTruncated(buffer, sizeof(buffer))) return;
+  if (!printSettingsJsonTo(buffer, sizeof(buffer))) return;
   if (sameSettingsJson(buffer, _writtenSettings.c_str())) return;
   if (writeTxtFile(SETTINGS_FILE_PATH, buffer)) _writtenSettings = buffer;
 }
@@ -92,7 +91,7 @@ bool sameSettingsJson(const char* a, const char* b) {
   return strcmp(a, b) == 0;
 }
 
-bool readFile(File file, std::function<bool (char* json, String fileName)> callback) {
+bool readFile(File file, std::function<bool (const char* json, String fileName)> callback) {
   if (file) {
     String fileName = file.name();
     size_t fileSize = file.size();
@@ -101,7 +100,7 @@ bool readFile(File file, std::function<bool (char* json, String fileName)> callb
 #endif
     if (fileSize <= 1024) {
       String content = file.readStringUntil('\n');
-      return callback((char*)content.c_str(), getBaseName(fileName));
+      return callback(content.c_str(), getBaseName(fileName));
 #if DEBUG
     } else {
       Serial.println(F("file size is too large"));

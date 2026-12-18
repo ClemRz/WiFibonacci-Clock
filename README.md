@@ -56,6 +56,18 @@ Caution: this will definitely erase the previous settings and the palettes you m
  
 The ESP's firmware is quite self explanatory. You will be able to get the `ino` files at the root of this repo.
 
+### Building the firmware
+
+`WiFibonacciClock/sketch.yaml` pins the ESP8266 core and the library versions. With [arduino-cli](https://arduino.github.io/arduino-cli/), they are downloaded automatically:
+
+```sh
+cd WiFibonacciClock
+arduino-cli compile --profile default .
+arduino-cli upload --profile default -p <serial port> .
+```
+
+Put the programming switch in programming mode before uploading.
+
 The HTML UI is embedded inside the ESP's firmware but you can modify it following those simple steps:
 
  1. Install `npm` and `grunt` (documentation: [https://gruntjs.com/](https://gruntjs.com/))

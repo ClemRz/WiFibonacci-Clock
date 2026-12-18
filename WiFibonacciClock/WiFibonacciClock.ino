@@ -29,11 +29,8 @@
 #include <RtcDS3231.h>            // https://github.com/Makuna/Rtc
 #include <Adafruit_NeoPixel.h>    // https://github.com/adafruit/Adafruit_NeoPixel
 #include <WebSocketsServer.h>     // https://github.com/Links2004/arduinoWebSockets
-#include <JsonParser.h>           // https://github.com/henrikekblad/ArduinoJson
-#include <JsonGenerator.h>        // https://github.com/henrikekblad/ArduinoJson
+#include <ArduinoJson.h>          // https://github.com/bblanchon/ArduinoJson
 #include "structures.h"           // https://github.com/ClemRz/Introduction-to-IoT#use-structures
-
-using namespace ArduinoJson;
 
 // General
 #define MICROSEC                  1000000L

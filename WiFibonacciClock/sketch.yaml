@@ -1,0 +1,14 @@
+profiles:
+  default:
+    # Bare ESP8266 module (see Hardware design/circuit.fzz)
+    fqbn: esp8266:esp8266:generic
+    platforms:
+      - platform: esp8266:esp8266 (3.1.2)
+        platform_index_url: https://arduino.esp8266.com/stable/package_esp8266com_index.json
+    libraries:
+      - Adafruit NeoPixel (1.16.0)
+      - Rtc by Makuna (2.5.0)
+      - WebSockets (2.7.2)
+      - ArduinoJson (7.4.3)
+
+default_profile: default
