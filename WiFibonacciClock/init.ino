@@ -91,7 +91,8 @@ void initButtons(void) {
 }
 
 void initAP(void) {
-  WiFi.disconnect();
+  WiFi.persistent(false);         // Don't write the Wi-Fi config to flash
+  WiFi.mode(WIFI_AP);             // AP only: turn the station interface off
   WiFi.softAP(AP_SSID, AP_PASSWORD);
   IPAddress myIP = WiFi.softAPIP();
 #if DEBUG

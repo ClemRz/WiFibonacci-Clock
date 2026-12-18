@@ -34,7 +34,7 @@ Plug the clock to the power source
 
 ### How to access the virtual UI
 
- 1. With you smart-phone, tablet, computer, etc. connect to the wifi signal named `WiFibonacciClk`, password is `fibonacci`.
+ 1. With you smart-phone, tablet, computer, etc. connect to the wifi signal named `WiFibonacciClk` (password `fibonacci`), or the name and password set in `wifi_config.h` when the firmware was built (see [Building the firmware](#building-the-firmware)).
  2. Open a browser and go to [http://192.168.4.1](http://192.168.4.1)
  3. The setings page should load by itself
 
@@ -57,6 +57,8 @@ Caution: this will definitely erase the previous settings and the palettes you m
 The ESP's firmware is quite self explanatory. You will be able to get the `ino` files at the root of this repo.
 
 ### Building the firmware
+
+Set the clock's Wi-Fi name and password first: copy `WiFibonacciClock/wifi_config.example.h` to `WiFibonacciClock/wifi_config.h` and edit it. `wifi_config.h` is git-ignored, so each clock can have its own password. Without it, the firmware builds with the defaults above (`--warnings default` prints a reminder).
 
 `WiFibonacciClock/sketch.yaml` pins the ESP8266 core and the library versions. With [arduino-cli](https://arduino.github.io/arduino-cli/), they are downloaded automatically:
 

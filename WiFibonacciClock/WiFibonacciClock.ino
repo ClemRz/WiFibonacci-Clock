@@ -45,9 +45,14 @@
 #define DEBUG                     0               // Debug current sketch
 
 
-// Wifi
-#define AP_SSID                   "WiFibonacciClk"
-#define AP_PASSWORD               "fibonacci"
+// Wifi (AP_SSID and AP_PASSWORD), see wifi_config.example.h
+#if __has_include("wifi_config.h")
+#include "wifi_config.h"
+#else
+#warning "wifi_config.h not found: using the default AP credentials from wifi_config.example.h"
+#include "wifi_config.example.h"
+#endif
+static_assert(sizeof(AP_PASSWORD) - 1 >= 8 && sizeof(AP_PASSWORD) - 1 <= 63, "AP_PASSWORD must be 8 to 63 characters");
 
 // Pins
 #define SDA                       4               // I2C data
