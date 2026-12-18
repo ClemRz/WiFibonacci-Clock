@@ -1,7 +1,7 @@
 profiles:
   default:
-    # Bare ESP8266 module (see Hardware design/circuit.fzz)
-    fqbn: esp8266:esp8266:generic
+    # Bare ESP8266EX module with 1MB flash (see Hardware design/circuit.fzz)
+    fqbn: esp8266:esp8266:generic:eesz=1M64,FlashMode=dout,baud=115200
     platforms:
       - platform: esp8266:esp8266 (3.1.2)
         platform_index_url: https://arduino.esp8266.com/stable/package_esp8266com_index.json

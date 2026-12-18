@@ -21,7 +21,7 @@
 
 bool readPalettes(void) {
   bool succeeded = true;
-  Dir dir = SPIFFS.openDir(PALETTES_PATH);
+  Dir dir = LittleFS.openDir(PALETTES_PATH);
   while (dir.next()) {
     File palette = dir.openFile("r");
     if (!readFile(palette, loadPaletteJson)) succeeded = false;
@@ -53,7 +53,7 @@ bool readSettings(void) {
 #if DEBUG
     Serial.print(F("Opening: "));Serial.println(SETTINGS_FILE_PATH);
 #endif
-  File settings = SPIFFS.open(SETTINGS_FILE_PATH, "r");
+  File settings = LittleFS.open(SETTINGS_FILE_PATH, "r");
   succeeded = readFile(settings, loadSettingsJson);
   settings.close();
   return succeeded;
@@ -115,7 +115,7 @@ bool readFile(File file, std::function<bool (const char* json, String fileName)>
 }
 
 bool writeTxtFile(String path, String content) {
-  File file = SPIFFS.open(path, "w");
+  File file = LittleFS.open(path, "w");
   if (file) {
 #if DEBUG
     Serial.print(F("Writing content: "));Serial.print(content);Serial.print(F(" to: "));Serial.println(path);
@@ -132,7 +132,7 @@ bool writeTxtFile(String path, String content) {
 }
 
 bool deleteFile(String path) {
-  if (SPIFFS.remove(path)) {
+  if (LittleFS.remove(path)) {
     return true;
 #if DEBUG
     Serial.print(path); Serial.println(F(" deleted"));
@@ -147,7 +147,7 @@ bool format() {
 #if DEBUG
   Serial.println("Formatting");
 #endif
-  return SPIFFS.format();
+  return LittleFS.format();
 }
 
 String getBaseName(String fileName) {

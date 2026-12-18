@@ -121,7 +121,7 @@ void initServer(void) {
 }
 
 void initFS(void) {
-  SPIFFS.begin();
+  LittleFS.begin();
   if (!digitalRead(MODE_BUTTON)) format(); //Hard reset
   loadDefaultPalette();
   if (!readPalettes()) {
