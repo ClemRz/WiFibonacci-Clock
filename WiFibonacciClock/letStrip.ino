@@ -63,11 +63,21 @@ void handleModes(void) {
 }
 
 bool shouldRefreshLedStrip() {
-  return _refreshLedStrip || _timing < millis();
+  return _refreshLedStrip || isTimerElapsed(_timing);
 }
 
 void timerMs(uint32_t ms) {
-  _timing = millis() + ms;
+  startTimer(_timing, ms);
+}
+
+// Rollover-safe: compares elapsed time, not absolute deadlines
+void startTimer(MsTimer &timer, unsigned long intervalMs) {
+  timer.start = millis();
+  timer.interval = intervalMs;
+}
+
+bool isTimerElapsed(const MsTimer &timer) {
+  return millis() - timer.start > timer.interval;
 }
 
 void displayCurrentTime() {
@@ -92,17 +102,16 @@ void rainbow(uint32_t delayMs) {
 
 void randm(uint32_t delayMs, uint8_t easeMs) {
   bool show = false;
-  unsigned long m = millis();
-  if (_timer1 < m) {
+  if (isTimerElapsed(_timer1)) {
     uint8_t pixel = random(0, CLOCK_PIXELS);
     uint32_t color = wheel(random(0, 255) & 255);
     _randomBrightness[pixel] = 255;
     _randomColor[pixel] = color;
     setPixel(pixel, color);
     show = true;
-    _timer1 = m + delayMs;
+    startTimer(_timer1, delayMs);
   }
-  if (_timer2 < m) {
+  if (isTimerElapsed(_timer2)) {
     for (uint8_t i= 0; i < CLOCK_PIXELS; i++) {
       if (_randomBrightness[i] > 0) {
         _randomBrightness[i] = _randomBrightness[i] - 1;
@@ -110,7 +119,7 @@ void randm(uint32_t delayMs, uint8_t easeMs) {
       }
     }
     show = true;
-    _timer2 = m + easeMs;
+    startTimer(_timer2, easeMs);
   }
   if (show) _ledStrip.show();
   timerMs(_min(delayMs, easeMs));

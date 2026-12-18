@@ -103,11 +103,11 @@ RtcDS3231<TwoWire> _clock(Wire);
 Adafruit_NeoPixel _ledStrip = Adafruit_NeoPixel(LEDS_SIZE, LED_DATA, NEO_RGB + NEO_KHZ800);
 ESP8266WebServer _server = ESP8266WebServer(80);
 WebSocketsServer _webSocket = WebSocketsServer(81);
-unsigned long
-  _lastDebounceTime = 0,
-  _timing = 0,
-  _timer1 = 0,
-  _timer2 = 0;
+unsigned long _lastDebounceTime = 0;
+MsTimer
+  _timing = {0, 0},
+  _timer1 = {0, 0},
+  _timer2 = {0, 0};
 uint8_t
   _brightnessBackup = 255,
   _randomBrightness[CLOCK_PIXELS];

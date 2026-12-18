@@ -35,9 +35,9 @@ bool debounce(int pin) {
 #if DEBUG
       Serial.print(F("Button ")); Serial.print(pin); Serial.print(F(" changed to ")); Serial.println(reading); 
 #endif
-    } else if (canChangeBrightness(pin) && reading && _timer1 < millis()) {
+    } else if (canChangeBrightness(pin) && reading && isTimerElapsed(_timer1)) {
       fadeLedStrip();
-      _timer1 = FADING_DELAY_MS + millis();
+      startTimer(_timer1, FADING_DELAY_MS);
     }
   }
 

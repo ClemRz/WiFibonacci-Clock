@@ -49,4 +49,9 @@ typedef struct {
   String name;
 } Palette;
 
+typedef struct {
+  unsigned long start;
+  unsigned long interval;
+} MsTimer;
+
 #endif  //_STRUCTURES_H
