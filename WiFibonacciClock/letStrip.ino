@@ -201,15 +201,15 @@ void loadBrightness(uint8_t brightness) {
 }
 
 void backupBrightness(void) {
-  _brightnessBackup = _ledStrip.getBrightness();
+  _brightnessBackup = _settings.brightness;
 #if DEBUG
   Serial.print(F("Backup brightness: "));Serial.println(_brightnessBackup);
 #endif
 }
 
 void restoreBrightness(void) {
-  _ledStrip.setBrightness(_brightnessBackup);
   _settings.brightness = _brightnessBackup;
+  applyCorrectedBrightness();
 #if DEBUG
   Serial.print(F("Restore brightness: "));Serial.println(_brightnessBackup);
 #endif
