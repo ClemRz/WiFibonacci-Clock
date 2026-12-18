@@ -30,7 +30,7 @@ bool debounce(int pin) {
       ret = reading;
       if (canChangeBrightness(pin) && !reading) {
         switchLedStripStatus();
-        sendSettings(-1); //Sync all clients
+        syncSettings(); //Sync all clients
       }
 #if DEBUG
       Serial.print(F("Button ")); Serial.print(pin); Serial.print(F(" changed to ")); Serial.println(reading); 
@@ -53,7 +53,7 @@ void handleButtons(void) {
   } else
   if (debounce(MODE_BUTTON)) {
     loadMode(_settings.mode + 1);
-    sendSettings(-1); //Sync all clients
+    syncSettings(); //Sync all clients
   }
 }
 

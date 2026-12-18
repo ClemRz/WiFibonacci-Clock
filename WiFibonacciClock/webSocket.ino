@@ -127,7 +127,7 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t * payload, size_t length
               break;
           }
         }
-        if (sync) sendSettings(-1); //sync all clients
+        if (sync) syncSettings(); //sync all clients
         break;
       }
 #if DEBUG
@@ -174,6 +174,12 @@ void sendPalette(int num, Palette palette) {
   sendOrBroadcastTXT(num, buffer);
 }
 
+// Broadcasts the settings to all clients and schedules their persistence.
+void syncSettings(void) {
+  sendSettings(-1);
+  markSettingsDirty();
+}
+
 void sendSettings(int num) {
   char buffer[195];
   printSettingsJsonTo(buffer, sizeof(buffer));
@@ -185,7 +191,6 @@ void sendOrBroadcastTXT(int num, char* buffer) {
   Serial.printf(num < 0 ? "[ ] BroadcastTXT" : "[%u] SendTXT\n", num);
 #endif
   if (num < 0) {
-    if (buffer[0] == '{') writeSettings(buffer);
     _webSocket.broadcastTXT(buffer);
   } else {
     _webSocket.sendTXT(num, buffer);

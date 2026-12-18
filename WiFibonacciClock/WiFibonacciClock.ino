@@ -81,6 +81,7 @@ using namespace ArduinoJson;
 // File system configs
 #define PALETTES_PATH             "/palettes"
 #define SETTINGS_FILE_PATH        "/settings.json"
+#define SETTINGS_WRITE_DELAY_MS   3000L           // Settings are written this long after the last change
 
 // Defaults
 #define DEFAULT_PALETTE           "[\"ffffff\",\"ff0a0a\",\"0aff0a\",\"0a0aff\"]"
@@ -103,7 +104,9 @@ RtcDS3231<TwoWire> _clock(Wire);
 Adafruit_NeoPixel _ledStrip = Adafruit_NeoPixel(LEDS_SIZE, LED_DATA, NEO_RGB + NEO_KHZ800);
 ESP8266WebServer _server = ESP8266WebServer(80);
 WebSocketsServer _webSocket = WebSocketsServer(81);
-unsigned long _lastDebounceTime = 0;
+unsigned long
+  _lastDebounceTime = 0,
+  _settingsChangedAt = 0;
 MsTimer
   _timing = {0, 0},
   _timer1 = {0, 0},
@@ -117,12 +120,15 @@ bool
   _lastButtonState[BUTTONS_SIZE],
   _currentButtonState[BUTTONS_SIZE],
   _refreshLedStrip = true,
-  _ledStripOn = true;
+  _ledStripOn = true,
+  _settingsDirty = false;
 byte
   _bits[CLOCK_PIXELS],
   _hours = 0,
   _minutes = 0;
-String _receivedFileName;
+String
+  _receivedFileName,
+  _writtenSettings;
 
 void setup(void) {
 #if DEBUG
@@ -143,5 +149,6 @@ void loop(void) {
   if (shouldRefreshLedStrip()) handleModes();
   _webSocket.loop();
   _server.handleClient();
+  handleSettingsWrite();
 }
 

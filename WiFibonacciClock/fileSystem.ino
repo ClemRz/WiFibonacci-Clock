@@ -59,8 +59,36 @@ bool readSettings(void) {
   return succeeded;
 }
 
-void writeSettings(String json) {
-  writeTxtFile(SETTINGS_FILE_PATH, json);
+// Settings are not written on every change: UI controls send updates while
+// being dragged. Changes only mark them dirty, and they are written once
+// SETTINGS_WRITE_DELAY_MS after the last change, if they differ from the
+// last written content.
+void markSettingsDirty(void) {
+  _settingsDirty = true;
+  _settingsChangedAt = millis();
+}
+
+void handleSettingsWrite(void) {
+  if (!_settingsDirty || millis() - _settingsChangedAt < SETTINGS_WRITE_DELAY_MS) return; // Rollover-safe
+  _settingsDirty = false;
+  char buffer[195];
+  printSettingsJsonTo(buffer, sizeof(buffer));
+  if (sameSettingsJson(buffer, _writtenSettings.c_str())) return;
+  if (writeTxtFile(SETTINGS_FILE_PATH, buffer)) _writtenSettings = buffer;
+}
+
+// Compares two settings JSON strings, ignoring the dateTime value which
+// changes every second and is not loaded back from the file.
+bool sameSettingsJson(const char* a, const char* b) {
+  const char* key = "\"dateTime\":\"";
+  const char* da = strstr(a, key);
+  const char* db = strstr(b, key);
+  if (da && db && da - a == db - b && strncmp(a, b, da - a) == 0) {
+    da = strchr(da + strlen(key), '"');
+    db = strchr(db + strlen(key), '"');
+    if (da && db) return strcmp(da, db) == 0;
+  }
+  return strcmp(a, b) == 0;
 }
 
 bool readFile(File file, std::function<bool (char* json, String fileName)> callback) {
