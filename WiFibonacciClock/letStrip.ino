@@ -130,6 +130,7 @@ void randm(uint32_t delayMs, uint8_t easeMs) {
 void flashLight(uint32_t color) {
   for (uint8_t i= 0; i < CLOCK_PIXELS; i++) setPixel(i, color);
   _ledStrip.show();
+  timerMs(UINT32_MAX); // Static color: only redraw when _refreshLedStrip is set
 }
 
 void pulse(uint32_t color, uint32_t delayMs) {
@@ -273,7 +274,7 @@ void applyCorrectedBrightness(void) {
 }
 
 bool redrawsOnRefreshOnly(uint8_t mode) {
-  return mode == CLOCK_MODE;
+  return mode == CLOCK_MODE || mode == FLASH_LIGHT_MODE;
 }
 
 void switchLedStripStatus(void) {
