@@ -82,7 +82,9 @@ bool isTimerElapsed(const MsTimer &timer) {
 
 void displayCurrentTime() {
   RtcDateTime dt = _clock.GetDateTime();
-  setTime(dt.Hour() % 12, dt.Minute());
+  uint8_t hours = dt.Hour() % 12;
+  if (hours == 0) hours = 12; // Noon and midnight light all the cells
+  setTime(hours, dt.Minute());
   timerMs(1 * SEC * MILLISEC);
 }
 
