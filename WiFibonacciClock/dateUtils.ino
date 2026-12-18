@@ -137,7 +137,7 @@ void dateFormat(const char* dateFormat, RtcDateTime dt, char* out, size_t outSiz
   
       // Misc decoder
       case 'U': 
-        sprintf(helper, "%lu", dt.Epoch32Time());
+        sprintf(helper, "%lu", dt.Unix32Time());
         strcat(buffer, (const char *)helper);
         break;
   
@@ -150,7 +150,7 @@ void dateFormat(const char* dateFormat, RtcDateTime dt, char* out, size_t outSiz
   strlcpy(out, buffer, outSize);
 }
 
-char *strDayOfWeek(uint8_t dayOfWeek) {
+const char *strDayOfWeek(uint8_t dayOfWeek) {
   switch (dayOfWeek) {
     case 1:
       return "Monday";
@@ -188,7 +188,7 @@ uint16_t dayInYear(uint16_t year, uint8_t month, uint8_t day) {
   return (toDate - fromDate);
 }
 
-char *strDaySufix(uint8_t day) {
+const char *strDaySufix(uint8_t day) {
   if (day % 10 == 1) {
     return "st";
   } else if (day % 10 == 2) {
@@ -201,7 +201,7 @@ char *strDaySufix(uint8_t day) {
   return "th";
 }
 
-char *strMonth(uint8_t month) {
+const char *strMonth(uint8_t month) {
   switch (month) {
     case 1:
       return "January";
@@ -258,7 +258,7 @@ uint8_t hour12(uint8_t hour24) {
   return hour24;
 }
 
-char *strAmPm(uint8_t hour, bool uppercase) {
+const char *strAmPm(uint8_t hour, bool uppercase) {
   if (hour < 12) {
     if (uppercase) {
       return "AM";

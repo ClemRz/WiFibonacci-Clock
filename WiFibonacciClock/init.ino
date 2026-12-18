@@ -79,7 +79,7 @@ void initLedStrip(void) {
 
 void initRandom(void) {
   RtcDateTime dt = _clock.GetDateTime();
-  randomSeed(dt.Epoch32Time());
+  randomSeed(dt.Unix32Time());
 #if DEBUG
   Serial.print(F("Random init. Number (0 to 100): ")); Serial.println(random(101));
 #endif

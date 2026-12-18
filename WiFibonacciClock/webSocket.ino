@@ -186,7 +186,7 @@ void sendSettings(int num) {
   sendOrBroadcastTXT(num, buffer);
 }
 
-void sendOrBroadcastTXT(int num, char* buffer) {
+void sendOrBroadcastTXT(int num, const char* buffer) {
 #if DEBUG
   Serial.printf(num < 0 ? "[ ] BroadcastTXT" : "[%u] SendTXT\n", num);
 #endif
