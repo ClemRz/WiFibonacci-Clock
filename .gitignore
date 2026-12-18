@@ -6,3 +6,4 @@
 *.dxf
 node_modules/
 generated/
+.claude/
