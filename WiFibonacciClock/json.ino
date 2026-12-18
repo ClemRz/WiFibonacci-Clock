@@ -105,7 +105,7 @@ bool printSettingsJsonTo(char* buffer, size_t bufferSize) {
   char pulseColor[7], flashLightColor[7], dateTime[20];
   decToHex(_settings.pulseColor, pulseColor, sizeof(pulseColor));
   decToHex(_settings.flashLightColor, flashLightColor, sizeof(flashLightColor));
-  dateFormat("Y-m-dTH:i:s", _clock.GetDateTime(), dateTime, sizeof(dateTime));
+  formatDateTime(_clock.GetDateTime(), 'T', dateTime, sizeof(dateTime));
   JsonDocument doc;
   doc["dateTime"] = dateTime;
   doc["flashLightColor"] = flashLightColor;
@@ -120,7 +120,7 @@ bool printSettingsJsonTo(char* buffer, size_t bufferSize) {
   return printJsonTo(doc, buffer, bufferSize);
 }
 
-bool printPaletteJsonTo(Palette palette, char* buffer, size_t bufferSize) {
+bool printPaletteJsonTo(const Palette& palette, char* buffer, size_t bufferSize) {
   char color[7];
   JsonDocument doc;
   for (uint8_t i = 0; i < 4; i++) {
