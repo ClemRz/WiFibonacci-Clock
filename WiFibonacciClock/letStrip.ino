@@ -66,7 +66,7 @@ bool shouldRefreshLedStrip() {
   return _refreshLedStrip || _timing < millis();
 }
 
-bool timerMs(uint32_t ms) {
+void timerMs(uint32_t ms) {
   _timing = millis() + ms;
 }
 
