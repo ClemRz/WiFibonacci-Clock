@@ -46,13 +46,13 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t * payload, size_t length
       break;
     case WStype_TEXT:
       {
-        char c1[8], c2[38];
+        char c1[9] = {0}, c2[38] = {0}; // c1: up to 8 chars (time 01:04:05), c2: up to 37 chars (palette)
         bool sync = true;
 #if DEBUG
         Serial.printf("[%u] get Text: %s\n", num, payload);
 #endif
-        if (payload[1] == '#') {
-          std::copy(payload + 2, payload + 8, c1);
+        if (length > 1 && payload[1] == '#') {
+          copyPayload(payload, length, 2, 6, c1, sizeof(c1));
           switch (payload[0]) {
             case 'f': //f#123abc
               loadFlashLightColor(c1);
@@ -64,22 +64,21 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t * payload, size_t length
         } else {
           switch (payload[0]) {
             case 'a': //amondrian.json
-              std::copy(payload + 1, payload + 23, c2); //file name is limited to 32 chars, /palettes/ + file name, i.e. file name is limited to 22 chars
+              copyPayload(payload, length, 1, 22, c2, sizeof(c2)); //file name is limited to 32 chars, /palettes/ + file name, i.e. file name is limited to 22 chars
               setNextFileName(c2);
               sync = false;
               break;
             case 'b': //b0001
-              std::copy(payload + 1, payload + 5, c1);
+              copyPayload(payload, length, 1, 4, c1, sizeof(c1));
               loadBrightness(atoi(c1));
               break;
             case 'c': //c["ffffff","ff0a0a","f8de00","0a0aff"]
-              std::copy(payload + 1, payload + 38, c2);
-              c2[37] = (char)0;
+              copyPayload(payload, length, 1, 37, c2, sizeof(c2));
               processPalette(num, c2);
               sync = false;
               break;
             case 'd': //d01
-              std::copy(payload + 1, payload + 3, c1);
+              copyPayload(payload, length, 1, 2, c1, sizeof(c1));
               deletePalette(atoi(c1));
               sendOrBroadcastTXT(-1, (char*)payload);
               break;
@@ -88,32 +87,32 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t * payload, size_t length
               formatAndReset();
               break;
             case 'g': //g0008
-              std::copy(payload + 1, payload + 5, c1);
+              copyPayload(payload, length, 1, 4, c1, sizeof(c1));
               loadRandomEase(atoi(c1));
               break;
             case 'j': //j0008
-              std::copy(payload + 1, payload + 5, c1);
+              copyPayload(payload, length, 1, 4, c1, sizeof(c1));
               loadRandomDelay(atoi(c1));
               break;
             case 'l': //l01
-              std::copy(payload + 1, payload + 3, c1);
+              copyPayload(payload, length, 1, 2, c1, sizeof(c1));
               loadPalette(atoi(c1));
               break;
             case 'm': //m2
-              std::copy(payload + 1, payload + 2, c1);
+              copyPayload(payload, length, 1, 1, c1, sizeof(c1));
               loadMode(atoi(c1));
               break;
             case 'p': //p0008
-              std::copy(payload + 1, payload + 5, c1);
+              copyPayload(payload, length, 1, 4, c1, sizeof(c1));
               loadPulseDelay(atoi(c1));
               break;
             case 'r': //r0008
-              std::copy(payload + 1, payload + 5, c1);
+              copyPayload(payload, length, 1, 4, c1, sizeof(c1));
               loadRainbowDelay(atoi(c1));
               break;
             case 't': //tFeb 06 200901:04:05
-              std::copy(payload + 1, payload + 12, c2); //date: Feb 06 2009
-              std::copy(payload + 12, payload + 20, c1); //time: 01:04:05
+              copyPayload(payload, length, 1, 11, c2, sizeof(c2)); //date: Feb 06 2009
+              copyPayload(payload, length, 12, 8, c1, sizeof(c1)); //time: 01:04:05
               loadDateTime(c2, c1);
               break;
             case '{': //{...(settings json)
@@ -137,6 +136,16 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t * payload, size_t length
       Serial.printf("[%u] WS error.\n", num);
 #endif
   }
+}
+
+// Copies up to count bytes of payload, starting at from, into a NUL-terminated buffer.
+// Never reads past length nor writes past size.
+void copyPayload(const uint8_t* payload, size_t length, size_t from, size_t count, char* buffer, size_t size) {
+  size_t n = 0;
+  if (from < length) n = std::min(count, length - from);
+  n = std::min(n, size - 1);
+  memcpy(buffer, payload + from, n);
+  buffer[n] = (char)0;
 }
 
 void setNextFileName(const char* name) {
