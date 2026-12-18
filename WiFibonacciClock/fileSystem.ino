@@ -35,12 +35,17 @@ bool writePalette(String fileName, String json) {
   return writeTxtFile((String)PALETTES_PATH + '/' + fileName, json);
 }
 
-void deletePalette(uint8_t index) {
-  if (deleteFile((String)PALETTES_PATH + '/' + _palettesV.at(index).name + ".json")) {
+bool deletePalette(uint8_t index) {
+  if (index >= _palettesV.size() || _palettesV.size() <= 1) return false; //keep at least one palette
+  if (!deleteFile((String)PALETTES_PATH + '/' + _palettesV[index].name + ".json")) return false;
+  _palettesV.erase(_palettesV.begin() + index);
+  if (_settings.palette == index) {
     _settings.palette = 0;
-    _palettesV.erase(_palettesV.begin() + index);
-    refreshIfModeIs(CLOCK_MODE);
+  } else if (_settings.palette > index) {
+    _settings.palette--;
   }
+  refreshIfModeIs(CLOCK_MODE);
+  return true;
 }
 
 bool readSettings(void) {

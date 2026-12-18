@@ -79,8 +79,12 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t * payload, size_t length
               break;
             case 'd': //d01
               copyPayload(payload, length, 1, 2, c1, sizeof(c1));
-              deletePalette(atoi(c1));
-              sendOrBroadcastTXT(-1, (char*)payload);
+              if (deletePalette(atoi(c1))) {
+                sendOrBroadcastTXT(-1, (char*)payload); //sync all clients
+              } else {
+                sendOrBroadcastTXT(num, "e");
+                sync = false;
+              }
               break;
             case 'f': //f0
               turnOffLedStrip();
