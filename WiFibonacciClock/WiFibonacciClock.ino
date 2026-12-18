@@ -103,12 +103,13 @@ Adafruit_NeoPixel _ledStrip = Adafruit_NeoPixel(LEDS_SIZE, LED_DATA, NEO_RGB + N
 ESP8266WebServer _server(80);
 WebSocketsServer _webSocket = WebSocketsServer(81);
 unsigned long
-  _lastDebounceTime = 0,
+  _lastDebounceTime[BUTTONS_SIZE],
   _settingsChangedAt = 0;
 MsTimer
   _timing = {0, 0},
   _timer1 = {0, 0},
-  _timer2 = {0, 0};
+  _timer2 = {0, 0},
+  _fadeTimer = {0, 0};
 uint8_t
   _brightnessBackup = 255,
   _randomBrightness[CLOCK_PIXELS];

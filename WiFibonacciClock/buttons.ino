@@ -22,9 +22,9 @@
 bool debounce(int pin) {
   bool ret = false, reading = digitalRead(pin);
   reading = !reading;
-  if (reading != _lastButtonState[pin]) _lastDebounceTime = millis();
+  if (reading != _lastButtonState[pin]) _lastDebounceTime[pin] = millis();
 
-  if ((millis() - _lastDebounceTime) > DEBOUNCE_DELAY_MS) {
+  if ((millis() - _lastDebounceTime[pin]) > DEBOUNCE_DELAY_MS) {
     if (reading != _currentButtonState[pin]) {
       _currentButtonState[pin] = reading;
       ret = reading;
@@ -35,9 +35,9 @@ bool debounce(int pin) {
 #if DEBUG
       Serial.print(F("Button ")); Serial.print(pin); Serial.print(F(" changed to ")); Serial.println(reading); 
 #endif
-    } else if (canChangeBrightness(pin) && reading && isTimerElapsed(_timer1)) {
+    } else if (canChangeBrightness(pin) && reading && isTimerElapsed(_fadeTimer)) {
       fadeLedStrip();
-      startTimer(_timer1, FADING_DELAY_MS);
+      startTimer(_fadeTimer, FADING_DELAY_MS);
     }
   }
 
@@ -50,7 +50,7 @@ void handleButtons(void) {
 #if DEBUG
     Serial.print(F("Brightness: ")); Serial.println(_ledStripOn);
 #endif
-  } else
+  }
   if (debounce(MODE_BUTTON)) {
     loadMode(_settings.mode + 1);
     syncSettings(); //Sync all clients
