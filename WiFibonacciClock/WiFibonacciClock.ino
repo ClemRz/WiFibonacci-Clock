@@ -128,8 +128,8 @@ void setup(void) {
 #if DEBUG
   initSerial();
 #endif
-  initFS();
   initButtons();
+  initFS();
   initDS3231();
   initLedStrip();
   initAP();
