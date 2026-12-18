@@ -19,12 +19,15 @@
     Source code inspired from Fibonacci Clock https://github.com/pchretien/fibo
  */
 
+// The parser writes into its input, so parse a writable copy, not the literal.
 void loadDefaultPalette(void) {
-  loadPaletteJson(DEFAULT_PALETTE, "RGB");
+  char json[] = DEFAULT_PALETTE;
+  loadPaletteJson(json, "RGB");
 }
 
 void loadDefaultSettings(void) {
-  loadSettingsJson(DEFAULT_SETTINGS, "");
+  char json[] = DEFAULT_SETTINGS;
+  loadSettingsJson(json, "");
 }
  
 bool loadPaletteJson(char* json, String fileName) {
@@ -35,7 +38,16 @@ bool loadPaletteJson(char* json, String fileName) {
   Parser::JsonArray p = parser.parseArray(json);
   if (p.success()) {
     Palette palette;
-    for (uint8_t i = 0; i < 4; i++) palette.at[i] = hexToDec((char*)p[i]);
+    for (uint8_t i = 0; i < 4; i++) {
+      char* color = p[i]; // NULL when the item is missing or not a scalar
+      if (color == NULL) {
+#if DEBUG
+        Serial.println(F("Palette needs 4 colors"));
+#endif
+        return false;
+      }
+      palette.at[i] = hexToDec(color);
+    }
     palette.name = fileName;
     _palettesV.push_back(palette);
     return true;
@@ -54,16 +66,20 @@ bool loadSettingsJson(char* json, String unused) {
   Parser::JsonParser<27> parser;
   Parser::JsonObject p = parser.parse(json);
   if (p.success()) {
-    loadFlashLightColor(p["flashLightColor"]);
-    loadPulseColor(p["pulse"]["color"]);
-    if (p.containsKey("date") && p.containsKey("time")) loadDateTime(p["date"], p["time"]);
-    loadRainbowDelay(atoi(p["rainbowDelay"]));
-    loadPulseDelay(atoi(p["pulse"]["delay"]));
-    loadBrightness(atoi(p["brightness"]));
-    loadMode(atoi(p["mode"]));
-    loadPalette(atoi(p["palette"]));
-    loadRandomDelay(atoi(p["random"]["delay"]));
-    loadRandomEase(atoi(p["random"]["ease"]));
+    // A value converts to NULL when its key is missing (or holds an object or
+    // an array): keep the current setting instead of passing NULL along.
+    char* v;
+    char* t;
+    if ((v = p["flashLightColor"]) != NULL) loadFlashLightColor(v);
+    if ((v = p["pulse"]["color"]) != NULL) loadPulseColor(v);
+    if ((v = p["date"]) != NULL && (t = p["time"]) != NULL) loadDateTime(v, t);
+    if ((v = p["rainbowDelay"]) != NULL) loadRainbowDelay(atoi(v));
+    if ((v = p["pulse"]["delay"]) != NULL) loadPulseDelay(atoi(v));
+    if ((v = p["brightness"]) != NULL) loadBrightness(atoi(v));
+    if ((v = p["mode"]) != NULL) loadMode(atoi(v));
+    if ((v = p["palette"]) != NULL) loadPalette(atoi(v));
+    if ((v = p["random"]["delay"]) != NULL) loadRandomDelay(atoi(v));
+    if ((v = p["random"]["ease"]) != NULL) loadRandomEase(atoi(v));
     return true;
 #if DEBUG
   } else {
