@@ -161,7 +161,7 @@ void sendPalettes(int num) {
   }
 }
 
-void sendPalette(int num, Palette palette) {
+void sendPalette(int num, const Palette& palette) {
   char buffer[PALETTE_JSON_SIZE] = {0};
   if (!printPaletteJsonTo(palette, buffer, sizeof(buffer))) return;
   sendOrBroadcastTXT(num, buffer);

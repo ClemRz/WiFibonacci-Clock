@@ -24,9 +24,7 @@ uint32_t hexToDec(const char* hex) {
 }
 
 void decToHex(uint32_t dec, char* buffer, size_t bufferSize) {
-  String hexString = String(dec, HEX);
-  while (hexString.length() < bufferSize - 1) hexString = "0" + hexString;
-  hexString.toCharArray(buffer, bufferSize);
+  snprintf(buffer, bufferSize, "%06x", dec);
 }
 
 void formatAndReset(void) {

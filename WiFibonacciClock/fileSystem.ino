@@ -31,7 +31,7 @@ bool readPalettes(void) {
   return succeeded;
 }
 
-bool writePalette(String fileName, String json) {
+bool writePalette(const String& fileName, const String& json) {
   return writeTxtFile((String)PALETTES_PATH + '/' + fileName, json);
 }
 
@@ -114,7 +114,7 @@ bool readFile(File file, std::function<bool (const char* json, String fileName)>
   return false;
 }
 
-bool writeTxtFile(String path, String content) {
+bool writeTxtFile(const String& path, const String& content) {
   File file = LittleFS.open(path, "w");
   if (file) {
 #if DEBUG
@@ -131,7 +131,7 @@ bool writeTxtFile(String path, String content) {
   return false;
 }
 
-bool deleteFile(String path) {
+bool deleteFile(const String& path) {
   if (LittleFS.remove(path)) {
     return true;
 #if DEBUG
@@ -150,7 +150,7 @@ bool format() {
   return LittleFS.format();
 }
 
-String getBaseName(String fileName) {
+String getBaseName(const String& fileName) {
   return fileName.substring(fileName.lastIndexOf('/') + 1, fileName.lastIndexOf('.'));
 }
 
