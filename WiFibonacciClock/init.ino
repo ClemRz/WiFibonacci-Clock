@@ -39,8 +39,8 @@ void initDS3231(void) {
   if (!_clock.IsDateTimeValid()) {
 #if DEBUG
     Serial.println(F("DS3231 lost confidence in the DateTime, assigning compilation date and time."));
-    _clock.SetDateTime(compiledDateTime);
 #endif
+    _clock.SetDateTime(compiledDateTime);
   }
   if (!_clock.GetIsRunning()) {
 #if DEBUG
