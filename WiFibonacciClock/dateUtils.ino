@@ -29,7 +29,7 @@ void loadDateTime(const char* date, const char* time) {
   refreshIfModeIs(CLOCK_MODE);
 }
 
-char* dateFormat(const char* dateFormat, RtcDateTime dt) {
+void dateFormat(const char* dateFormat, RtcDateTime dt, char* out, size_t outSize) {
   char buffer[255];
   buffer[0] = 0;
   char helper[11];
@@ -147,7 +147,7 @@ char* dateFormat(const char* dateFormat, RtcDateTime dt) {
     }
     dateFormat++;
   }
-  return buffer;
+  strlcpy(out, buffer, outSize);
 }
 
 char *strDayOfWeek(uint8_t dayOfWeek) {

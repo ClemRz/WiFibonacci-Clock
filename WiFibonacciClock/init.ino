@@ -65,7 +65,9 @@ void initDS3231(void) {
   _clock.SetSquareWavePin(DS3231SquareWavePin_ModeNone); 
 #if DEBUG
   Serial.println(F("DS3231 init"));
-  Serial.println(dateFormat("Y-m-d H:i:s", _clock.GetDateTime()));
+  char dateTime[20];
+  dateFormat("Y-m-d H:i:s", _clock.GetDateTime(), dateTime, sizeof(dateTime));
+  Serial.println(dateTime);
 #endif
 }
 

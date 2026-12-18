@@ -74,7 +74,7 @@ bool loadSettingsJson(char* json, String unused) {
 }
 
 void printSettingsJsonTo(char* buffer, size_t bufferSize) {
-  char buff1[7], buff2[7];
+  char buff1[7], buff2[7], dateTime[20];
   Generator::JsonObject<2> pulse;
   decToHex(_settings.pulseColor, buff1, sizeof(buff1));
   pulse["color"] = buff1;
@@ -84,7 +84,8 @@ void printSettingsJsonTo(char* buffer, size_t bufferSize) {
   randm["ease"] = (long)_settings.randomEase;
   Generator::JsonObject<8> settings;
   decToHex(_settings.flashLightColor, buff2, sizeof(buff2));
-  settings["dateTime"] = dateFormat("Y-m-dTH:i:s", _clock.GetDateTime());
+  dateFormat("Y-m-dTH:i:s", _clock.GetDateTime(), dateTime, sizeof(dateTime));
+  settings["dateTime"] = dateTime;
   settings["flashLightColor"] = buff2;
   settings["rainbowDelay"] = (long)_settings.rainbowDelay;
   settings["mode"] = _settings.mode;
