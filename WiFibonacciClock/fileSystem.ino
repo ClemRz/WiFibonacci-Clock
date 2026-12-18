@@ -71,8 +71,9 @@ void markSettingsDirty(void) {
 void handleSettingsWrite(void) {
   if (!_settingsDirty || millis() - _settingsChangedAt < SETTINGS_WRITE_DELAY_MS) return; // Rollover-safe
   _settingsDirty = false;
-  char buffer[195];
+  char buffer[SETTINGS_JSON_SIZE] = {0};
   printSettingsJsonTo(buffer, sizeof(buffer));
+  if (isJsonTruncated(buffer, sizeof(buffer))) return;
   if (sameSettingsJson(buffer, _writtenSettings.c_str())) return;
   if (writeTxtFile(SETTINGS_FILE_PATH, buffer)) _writtenSettings = buffer;
 }

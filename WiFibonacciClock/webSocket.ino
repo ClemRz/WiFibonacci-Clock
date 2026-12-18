@@ -169,8 +169,9 @@ void sendPalettes(int num) {
 }
 
 void sendPalette(int num, Palette palette) {
-  char buffer[59]; // 37 (palette length) + 22 (filename length)
+  char buffer[PALETTE_JSON_SIZE] = {0};
   printPaletteJsonTo(palette, buffer, sizeof(buffer));
+  if (isJsonTruncated(buffer, sizeof(buffer))) return;
   sendOrBroadcastTXT(num, buffer);
 }
 
@@ -181,8 +182,9 @@ void syncSettings(void) {
 }
 
 void sendSettings(int num) {
-  char buffer[195];
+  char buffer[SETTINGS_JSON_SIZE] = {0};
   printSettingsJsonTo(buffer, sizeof(buffer));
+  if (isJsonTruncated(buffer, sizeof(buffer))) return;
   sendOrBroadcastTXT(num, buffer);
 }
 

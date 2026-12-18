@@ -83,6 +83,10 @@ using namespace ArduinoJson;
 #define SETTINGS_FILE_PATH        "/settings.json"
 #define SETTINGS_WRITE_DELAY_MS   3000L           // Settings are written this long after the last change
 
+// JSON output buffers (worst case + NUL, with margin)
+#define PALETTE_JSON_SIZE         96              // 4 colors (40 chars) + 22-char name, 44 if fully escaped: 84
+#define SETTINGS_JSON_SIZE        256             // 19-char dateTime, 2 colors, 2 longs of 11 chars, 5 uint8: 211
+
 // Defaults
 #define DEFAULT_PALETTE           "[\"ffffff\",\"ff0a0a\",\"0aff0a\",\"0a0aff\"]"
 #define DEFAULT_SETTINGS          "{\"mode\":0,\"brightness\":255,\"palette\":0,\"flashLightColor\":\"ffffff\",\"rainbowDelay\":40,\"pulse\":{\"color\":\"ffb330\",\"delay\":20},\"random\":{\"ease\":25,\"delay\":1750}}"
