@@ -83,6 +83,7 @@ static_assert(sizeof(AP_PASSWORD) - 1 >= 8 && sizeof(AP_PASSWORD) - 1 <= 63, "AP
 
 // File system configs
 #define PALETTES_PATH             "/palettes"
+#define PALETTE_FILE_MAX_SIZE     1024            // Larger files are not read back at boot
 #define SETTINGS_FILE_PATH        "/settings.json"
 #define SETTINGS_WRITE_DELAY_MS   3000L           // Settings are written this long after the last change
 

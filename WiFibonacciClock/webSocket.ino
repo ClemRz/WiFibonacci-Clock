@@ -45,7 +45,7 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t * payload, size_t length
       break;
     case WStype_TEXT:
       {
-        char c1[9] = {0}, c2[38] = {0}; // c1: up to 8 chars (time 01:04:05), c2: up to 37 chars (palette)
+        char c1[9] = {0}, c2[23] = {0}; // c1: up to 8 chars (time 01:04:05), c2: up to 22 chars (file name)
         bool sync = true;
 #if DEBUG
         Serial.printf("[%u] get Text: %s\n", num, payload);
@@ -72,8 +72,7 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t * payload, size_t length
               loadBrightness(atoi(c1));
               break;
             case 'c': //c["ffffff","ff0a0a","f8de00","0a0aff"]
-              copyPayload(payload, length, 1, 37, c2, sizeof(c2));
-              processPalette(num, c2);
+              processPalette(num, payload + 1, length - 1);
               sync = false;
               break;
             case 'd': //d01
@@ -190,13 +189,21 @@ void sendOrBroadcastTXT(int num, const char* buffer) {
   }
 }
 
-void processPalette(int num, char* palette) {
-  String content = palette;
-  if (writePalette(_receivedFileName, content) && loadPaletteJson(palette, getBaseName(_receivedFileName))) {
-    refreshIfModeIs(CLOCK_MODE);
-    sendPalette(-1, _palettesV.back()); //sync all clients
-  } else {
-    sendOrBroadcastTXT(num, "e");
+// Validates the received palette before writing it, then adds it or replaces the one with the same name.
+void processPalette(int num, const uint8_t* json, size_t length) {
+  Palette palette;
+  String content;
+  size_t index;
+  if (length <= PALETTE_FILE_MAX_SIZE && content.concat((const char*)json, length)) {
+    content.replace('\r', ' ');
+    content.replace('\n', ' '); // files are read back up to the first newline
+    palette.name = getBaseName(_receivedFileName);
+    if (palette.name.length() > 0 && parsePaletteJson(content.c_str(), palette) && writePalette(_receivedFileName, content)) {
+      index = storePalette(palette);
+      refreshIfModeIs(CLOCK_MODE);
+      sendPalette(-1, _palettesV[index]); //sync all clients
+      return;
+    }
   }
+  sendOrBroadcastTXT(num, "e");
 }
-

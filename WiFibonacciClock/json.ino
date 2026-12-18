@@ -31,6 +31,14 @@ bool loadPaletteJson(const char* json, String fileName) {
 #if DEBUG
   Serial.print(fileName);Serial.print(F(": "));Serial.println(json);
 #endif
+  Palette palette;
+  if (!parsePaletteJson(json, palette)) return false;
+  palette.name = fileName;
+  storePalette(palette);
+  return true;
+}
+
+bool parsePaletteJson(const char* json, Palette& palette) {
   JsonDocument doc;
   DeserializationError error = deserializeJson(doc, json);
   if (error) {
@@ -39,7 +47,6 @@ bool loadPaletteJson(const char* json, String fileName) {
 #endif
     return false;
   }
-  Palette palette;
   for (uint8_t i = 0; i < 4; i++) {
     const char* color = doc[i]; // NULL when the item is missing or not a string
     if (color == NULL) {
@@ -50,9 +57,19 @@ bool loadPaletteJson(const char* json, String fileName) {
     }
     palette.at[i] = hexToDec(color);
   }
-  palette.name = fileName;
-  _palettesV.push_back(palette);
   return true;
+}
+
+// Replaces the palette with the same name, or appends it. Returns its index.
+size_t storePalette(const Palette& palette) {
+  for (size_t i = 0; i < _palettesV.size(); i++) {
+    if (_palettesV[i].name == palette.name) {
+      _palettesV[i] = palette;
+      return i;
+    }
+  }
+  _palettesV.push_back(palette);
+  return _palettesV.size() - 1;
 }
 
 bool loadSettingsJson(const char* json, String unused) {
